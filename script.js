@@ -94,7 +94,15 @@ function createCard(club) {
 
   const actions = make('div', 'card-actions', '');
 
-  const favBtn = make('button', 'btn-fav', '♡ В избранное');
+  const isFav = state.favs.includes(club.id);
+
+const favBtn = make(
+  'button',
+  'btn-fav',
+  isFav ? '♥ В избранном' : '♡ В избранное'
+);
+
+favBtn.classList.toggle('is-fav', isFav);
   favBtn.dataset.action = 'fav';
 
   const signBtn = make('button', 'btn', 'Записать');
@@ -138,11 +146,14 @@ const emptyEl = document.querySelector('#empty');
 
 const state = {
   query: '',
+  category: 'all',
+  favs: [],
 };
 
 function getVisible() {
   return CLUBS.filter(club =>
-    club.title.toLowerCase().includes(state.query.toLowerCase())
+    club.title.toLowerCase().includes(state.query.toLowerCase()) &&
+    (state.category === 'all' || club.category === state.category)
   );
 }
 
@@ -163,9 +174,73 @@ searchInput.addEventListener('keydown', (event) => {
   }
 });
 
+const chipsEl = document.querySelector('#chips');
+const favsEl = document.querySelector('#favs');
+const favCount = document.querySelector('#fav-count');
+const favsEmpty = document.querySelector('#favs-empty');
+
+function toggleFav(id) {
+  if (state.favs.includes(id)) {
+    state.favs = state.favs.filter(favId => favId !== id);
+  } else {
+    state.favs.push(id);
+  }
+}
+
+function renderFavs() {
+  favsEl.replaceChildren();
+
+  state.favs.forEach(id => {
+    const club = CLUBS.find(club => club.id === id);
+
+    if (club) {
+      favsEl.append(make('li', '', club.title));
+    }
+  });
+
+  favCount.textContent = state.favs.length;
+  favsEmpty.hidden = state.favs.length !== 0;
+}
+
+function render() {
+  renderEvents();
+  renderFavs();
+}
+
+chipsEl.addEventListener('click', (event) => {
+  const chip = event.target.closest('.chip');
+
+  if (!chip) return;
+
+  state.category = chip.dataset.cat;
+
+  chips.forEach(item => {
+    item.classList.toggle('is-active', item === chip);
+  });
+
+  render();
+  console.log('Категория:', state.category);
+});
+
+clubList.addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-action]');
+
+  if (!btn) return;
+
+  const card = btn.closest('.card');
+  const id = Number(card.dataset.id);
+
+  if (btn.dataset.action === 'fav') {
+    toggleFav(id);
+    render();
+
+    console.log('В избранном:', state.favs.length);
+  }
+});
+
 // ===== Запуск =====
 renderStats();
 renderChipCounts();
 showPromo(CLUBS[0]);
-renderEvents();
 fillSelect();
+render();
