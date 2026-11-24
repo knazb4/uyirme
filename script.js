@@ -71,7 +71,65 @@ function showPromo(club) {
   console.log('Анонс:', club.title);
 }
 
+const clubList = document.querySelector('#clubs');
+const clubSelect = document.querySelector('#club-select');
+
+function make(tag, className, text) {
+  const el = document.createElement(tag);
+  el.className = className;
+  el.textContent = text;
+  return el;
+}
+
+function createCard(club) {
+  const card = make('li', 'card', '');
+  card.dataset.id = club.id;
+  card.dataset.cat = club.category;
+
+  const tag = make('p', 'card-tag', CATS[club.category]);
+  const title = make('h3', 'card-title', club.title);
+  const meta = make('p', 'card-meta', `${club.days} · ${club.time} · ${club.place}`);
+  const price = make('p', 'card-price', formatPrice(club.price));
+  const seats = make('p', 'card-seats', `Мест: ${club.seats}`);
+
+  const actions = make('div', 'card-actions', '');
+
+  const favBtn = make('button', 'btn-fav', '♡ В избранное');
+  favBtn.dataset.action = 'fav';
+
+  const signBtn = make('button', 'btn', 'Записать');
+  signBtn.dataset.action = 'sign';
+
+  actions.append(favBtn, signBtn);
+  card.append(tag, title, meta, price, seats, actions);
+
+  return card;
+}
+
+function renderEvents() {
+  clubList.replaceChildren();
+
+  CLUBS.forEach(club => {
+    clubList.append(createCard(club));
+  });
+}
+
+function fillSelect() {
+  clubSelect.replaceChildren();
+
+  CLUBS.forEach(club => {
+    const option = document.createElement('option');
+    option.value = club.id;
+    option.textContent = `${club.title} · ${club.days}`;
+    clubSelect.append(option);
+  });
+
+  console.log('Кружков в форме:', CLUBS.length);
+}
+
 // ===== Запуск =====
 renderStats();
 renderChipCounts();
 showPromo(CLUBS[0]);
+renderEvents();
+fillSelect();
