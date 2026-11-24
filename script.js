@@ -159,13 +159,26 @@ const state = {
   favs: [],
   signups: [],
   nextId: 1,
+  freeOnly: false,
+  sort: 'date',
 };
 
 function getVisible() {
-  return CLUBS.filter(club =>
+  const visible = CLUBS.filter(club =>
     club.title.toLowerCase().includes(state.query.toLowerCase()) &&
-    (state.category === 'all' || club.category === state.category)
+    (state.category === 'all' || club.category === state.category) &&
+    (!state.freeOnly || club.price === 0)
   );
+
+  if (state.sort === 'cheap') {
+    visible.sort((a, b) => a.price - b.price);
+  }
+
+  if (state.sort === 'expensive') {
+    visible.sort((a, b) => b.price - a.price);
+  }
+
+  return visible;
 }
 
 searchInput.addEventListener('input', () => {
@@ -457,6 +470,29 @@ promoBtn.addEventListener('click', () => {
   } else {
     pausePromo();
   }
+});
+
+const freeOnly = document.querySelector('#free-only');
+const sortEl = document.querySelector('#sort');
+const resetFilters = document.querySelector('#reset-filters');
+
+resetFilters.addEventListener('click', () => {
+  state.query = '';
+  state.category = 'all';
+  state.freeOnly = false;
+  state.sort = 'date';
+
+  searchInput.value = '';
+  freeOnly.checked = false;
+  sortEl.value = 'date';
+
+  chips.forEach(chip => {
+    chip.classList.toggle('is-active', chip.dataset.cat === 'all');
+  });
+
+  renderEvents();
+
+  console.log('Фильтры сброшены');
 });
 
 // ===== Запуск =====
