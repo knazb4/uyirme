@@ -43,4 +43,35 @@ function formatPrice(price) {
   return price === 0 ? 'Бесплатно' : `${price} ₸ в месяц`;
 }
 
+const statsEl = document.querySelector('#stats');
+const promoEl = document.querySelector('#promo');
+const promoText = document.querySelector('#promo-text');
+const chips = document.querySelectorAll('.chip');
+
+function renderStats() {
+  const free = CLUBS.filter(club => club.price === 0).length;
+  statsEl.textContent = `Кружков: ${CLUBS.length} · бесплатных: ${free}`;
+}
+
+function renderChipCounts() {
+  chips.forEach(chip => {
+    const category = chip.dataset.cat;
+
+    const count = category === 'all'
+      ? CLUBS.length
+      : CLUBS.filter(club => club.category === category).length;
+
+    chip.querySelector('.chip-count').textContent = count;
+  });
+}
+
+function showPromo(club) {
+  promoText.textContent = `${club.title} — ${club.days}, ${club.place}`;
+  promoEl.hidden = false;
+  console.log('Анонс:', club.title);
+}
+
 // ===== Запуск =====
+renderStats();
+renderChipCounts();
+showPromo(CLUBS[0]);
