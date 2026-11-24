@@ -191,10 +191,14 @@ const favCount = document.querySelector('#fav-count');
 const favsEmpty = document.querySelector('#favs-empty');
 
 function toggleFav(id) {
+  const club = CLUBS.find(club => club.id === id);
+
   if (state.favs.includes(id)) {
     state.favs = state.favs.filter(favId => favId !== id);
+    showToast(`«${club.title}» убрано`);
   } else {
     state.favs.push(id);
+    showToast(`«${club.title}» в избранном`);
   }
 }
 
@@ -246,8 +250,6 @@ clubList.addEventListener('click', (event) => {
   if (btn.dataset.action === 'fav') {
     toggleFav(id);
     render();
-
-    console.log('В избранном:', state.favs.length);
   }
 
   if (btn.dataset.action === 'sign') {
@@ -335,7 +337,7 @@ signForm.addEventListener('submit', (event) => {
   f.name.focus();
   render();
 
-  console.log(`Заявка: ${name} · детей: ${kids}`);
+  showToast(`Заявка: ${name} · детей: ${kids}`);
 });
 
 function seatsLeft(club) {
@@ -361,7 +363,7 @@ signupsEl.addEventListener('click', (event) => {
 
   render();
 
-  console.log('Заявка отменена, осталось:', state.signups.length);
+  showToast(`Заявка отменена, осталось: ${state.signups.length}`);
 });
 
 const resetBtn = document.querySelector('#reset');
@@ -405,7 +407,56 @@ resetBtn.addEventListener('click', () => {
 
   render();
 
-  console.log('Избранное и заявки очищены');
+  showToast('Избранное и заявки очищены');
+});
+
+const toast = document.querySelector('#toast');
+const promoBtn = document.querySelector('#promo-toggle');
+
+let toastId = null;
+let promoId = null;
+let promoIndex = 0;
+
+function showToast(text) {
+  toast.textContent = text;
+  toast.classList.add('is-visible');
+
+  clearTimeout(toastId);
+
+  toastId = setTimeout(() => {
+    toast.classList.remove('is-visible');
+    toastId = null;
+  }, 3000);
+
+  console.log('Сообщение:', text);
+}
+
+function startPromo() {
+  if (promoId !== null) return;
+
+  promoId = setInterval(() => {
+    promoIndex = (promoIndex + 1) % CLUBS.length;
+    showPromo(CLUBS[promoIndex]);
+  }, 4000);
+
+  promoBtn.textContent = '⏸ Пауза';
+}
+
+function pausePromo() {
+  clearInterval(promoId);
+  promoId = null;
+
+  promoBtn.textContent = '▶ Продолжить';
+
+  console.log('Анонс на паузе');
+}
+
+promoBtn.addEventListener('click', () => {
+  if (promoId === null) {
+    startPromo();
+  } else {
+    pausePromo();
+  }
 });
 
 // ===== Запуск =====
@@ -415,3 +466,4 @@ showPromo(CLUBS[0]);
 fillSelect();
 load();
 render();
+startPromo();
