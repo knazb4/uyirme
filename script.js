@@ -217,6 +217,7 @@ function render() {
   renderEvents();
   renderFavs();
   renderSignups();
+  save();
 }
 
 chipsEl.addEventListener('click', (event) => {
@@ -363,9 +364,54 @@ signupsEl.addEventListener('click', (event) => {
   console.log('Заявка отменена, осталось:', state.signups.length);
 });
 
+const resetBtn = document.querySelector('#reset');
+const STORAGE_KEY = 'uyirme';
+
+function save() {
+  const data = {
+    favs: state.favs,
+    signups: state.signups,
+    nextId: state.nextId,
+  };
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function load() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+
+  if (saved === null) {
+    console.log('Сохранений нет');
+    return;
+  }
+
+  try {
+    const data = JSON.parse(saved);
+
+    state.favs = data.favs;
+    state.signups = data.signups;
+    state.nextId = data.nextId;
+
+    console.log('Загрузили, заявок:', state.signups.length);
+  } catch (error) {
+    console.log('Ошибка загрузки');
+  }
+}
+
+resetBtn.addEventListener('click', () => {
+  state.favs = [];
+  state.signups = [];
+  state.nextId = 1;
+
+  render();
+
+  console.log('Избранное и заявки очищены');
+});
+
 // ===== Запуск =====
 renderStats();
 renderChipCounts();
 showPromo(CLUBS[0]);
 fillSelect();
+load();
 render();
