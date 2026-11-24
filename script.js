@@ -148,6 +148,8 @@ const state = {
   query: '',
   category: 'all',
   favs: [],
+  signups: [],
+  nextId: 1,
 };
 
 function getVisible() {
@@ -205,6 +207,7 @@ function renderFavs() {
 function render() {
   renderEvents();
   renderFavs();
+  renderSignups();
 }
 
 chipsEl.addEventListener('click', (event) => {
@@ -236,6 +239,82 @@ clubList.addEventListener('click', (event) => {
 
     console.log('В избранном:', state.favs.length);
   }
+
+  if (btn.dataset.action === 'sign') {
+    const club = CLUBS.find(club => club.id === id);
+
+    clubSelect.value = id;
+    signForm.elements.name.focus();
+
+    console.log('В форме:', club.title);
+  }
+});
+
+const signForm = document.querySelector('#sign-form');
+const formError = document.querySelector('#form-error');
+const signupsEl = document.querySelector('#signups');
+const signCount = document.querySelector('#sign-count');
+const signupsEmpty = document.querySelector('#signups-empty');
+
+function validate(name, kids) {
+  if (name.length < 2) {
+    return 'Имя — минимум 2 буквы';
+  }
+
+  if (!Number.isInteger(kids) || kids < 1 || kids > 3) {
+    return 'Детей — от 1 до 3';
+  }
+
+  return '';
+}
+
+function renderSignups() {
+  signupsEl.replaceChildren();
+
+  state.signups.forEach(signup => {
+    const club = CLUBS.find(club => club.id === signup.clubId);
+
+    const li = make(
+      'li',
+      '',
+      `${club.title} · ${signup.name} · детей: ${signup.kids}`
+    );
+
+    signupsEl.append(li);
+  });
+
+  signCount.textContent = state.signups.length;
+  signupsEmpty.hidden = state.signups.length !== 0;
+}
+
+signForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+
+  const f = signForm.elements;
+  const clubId = Number(f.clubId.value);
+  const name = f.name.value.trim();
+  const kids = Number(f.kids.value);
+
+  const error = validate(name, kids);
+  formError.textContent = error;
+
+  if (error) {
+    console.log('Ошибка формы:', error);
+    return;
+  }
+
+  state.signups.push({
+    id: state.nextId++,
+    clubId,
+    name,
+    kids,
+  });
+
+  signForm.reset();
+  f.name.focus();
+  render();
+
+  console.log(`Заявка: ${name} · детей: ${kids}`);
 });
 
 // ===== Запуск =====
