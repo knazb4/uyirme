@@ -107,11 +107,16 @@ function createCard(club) {
 }
 
 function renderEvents() {
+  const visible = getVisible();
+
   clubList.replaceChildren();
 
-  CLUBS.forEach(club => {
+  visible.forEach(club => {
     clubList.append(createCard(club));
   });
+
+  foundEl.textContent = `Найдено: ${visible.length}`;
+  emptyEl.hidden = visible.length !== 0;
 }
 
 function fillSelect() {
@@ -126,6 +131,37 @@ function fillSelect() {
 
   console.log('Кружков в форме:', CLUBS.length);
 }
+
+const searchInput = document.querySelector('#search');
+const foundEl = document.querySelector('#found');
+const emptyEl = document.querySelector('#empty');
+
+const state = {
+  query: '',
+};
+
+function getVisible() {
+  return CLUBS.filter(club =>
+    club.title.toLowerCase().includes(state.query.toLowerCase())
+  );
+}
+
+searchInput.addEventListener('input', () => {
+  state.query = searchInput.value.trim();
+  renderEvents();
+
+  console.log(`Поиск «${state.query}»: ${getVisible().length}`);
+});
+
+searchInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    searchInput.value = '';
+    state.query = '';
+    renderEvents();
+
+    console.log('Поиск очищен');
+  }
+});
 
 // ===== Запуск =====
 renderStats();
