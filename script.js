@@ -90,7 +90,15 @@ function createCard(club) {
   const title = make('h3', 'card-title', club.title);
   const meta = make('p', 'card-meta', `${club.days} · ${club.time} · ${club.place}`);
   const price = make('p', 'card-price', formatPrice(club.price));
-  const seats = make('p', 'card-seats', `Мест: ${club.seats}`);
+  const left = seatsLeft(club);
+
+const seats = make(
+  'p',
+  'card-seats',
+  left === 0 ? 'Мест нет' : `Осталось мест: ${left}`
+);
+
+card.classList.toggle('is-full', left === 0);
 
   const actions = make('div', 'card-actions', '');
 
@@ -107,6 +115,7 @@ favBtn.classList.toggle('is-fav', isFav);
 
   const signBtn = make('button', 'btn', 'Записать');
   signBtn.dataset.action = 'sign';
+  signBtn.disabled = left === 0;
 
   actions.append(favBtn, signBtn);
   card.append(tag, title, meta, price, seats, actions);
@@ -256,13 +265,20 @@ const signupsEl = document.querySelector('#signups');
 const signCount = document.querySelector('#sign-count');
 const signupsEmpty = document.querySelector('#signups-empty');
 
-function validate(name, kids) {
+function validate(name, kids, clubId) {
   if (name.length < 2) {
     return 'Имя — минимум 2 буквы';
   }
 
   if (!Number.isInteger(kids) || kids < 1 || kids > 3) {
     return 'Детей — от 1 до 3';
+  }
+
+  const club = CLUBS.find(club => club.id === clubId);
+  const left = seatsLeft(club);
+
+  if (kids > left) {
+    return `Свободных мест: ${left}`;
   }
 
   return '';
@@ -280,6 +296,10 @@ function renderSignups() {
       `${club.title} · ${signup.name} · детей: ${signup.kids}`
     );
 
+    const cancelBtn = make('button', 'btn-link', 'Отменить');
+    cancelBtn.dataset.id = signup.id;
+
+    li.append(cancelBtn);
     signupsEl.append(li);
   });
 
@@ -295,7 +315,7 @@ signForm.addEventListener('submit', (event) => {
   const name = f.name.value.trim();
   const kids = Number(f.kids.value);
 
-  const error = validate(name, kids);
+  const error = validate(name, kids, clubId);
   formError.textContent = error;
 
   if (error) {
@@ -315,6 +335,32 @@ signForm.addEventListener('submit', (event) => {
   render();
 
   console.log(`Заявка: ${name} · детей: ${kids}`);
+});
+
+function seatsLeft(club) {
+  let used = 0;
+
+  state.signups.forEach(signup => {
+    if (signup.clubId === club.id) {
+      used += signup.kids;
+    }
+  });
+
+  return club.seats - used;
+}
+
+signupsEl.addEventListener('click', (event) => {
+  const btn = event.target.closest('button[data-id]');
+
+  if (!btn) return;
+
+  const id = Number(btn.dataset.id);
+
+  state.signups = state.signups.filter(signup => signup.id !== id);
+
+  render();
+
+  console.log('Заявка отменена, осталось:', state.signups.length);
 });
 
 // ===== Запуск =====
