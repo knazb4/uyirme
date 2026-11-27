@@ -487,14 +487,18 @@ function showStatus(text) {
 
 function loadClubs() {
   showStatus('Загрузка кружков...');
-
-  getClubs().then((clubs) => {
-    CLUBS.length = 0;
-    CLUBS.push(...clubs);
-    console.log('Кружки пришли:', CLUBS.length);
-    statusEl.hidden = true;
-    start();
-  });
+  getClubs()
+    .then((clubs) => {
+      CLUBS.length = 0;
+      CLUBS.push(...clubs);
+      console.log('Кружки пришли:', CLUBS.length);
+      statusEl.hidden = true;
+      start();
+    })
+    .catch((error) => {
+      showStatus('Не удалось загрузить кружки');
+      console.log('Ошибка:', error.message);
+    });
   console.log('Запрос отправлен');
 }
 
