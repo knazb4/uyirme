@@ -20,6 +20,7 @@ function formatPrice(price) {
 
 const statsEl = document.querySelector('#stats');
 const statusEl = document.querySelector('#status');
+const retryBtn = document.querySelector('#retry');
 const promoEl = document.querySelector('#promo');
 const promoText = document.querySelector('#promo-text');
 const chips = document.querySelectorAll('.chip');
@@ -503,26 +504,43 @@ function showStatus(text) {
 }
 
 function loadClubs() {
+  statusEl.classList.remove('is-error');
+  retryBtn.hidden = true;
+
   showStatus('Загрузка кружков...');
+
   Promise.all([getClubs(), getSeats()])
     .then((results) => {
       const clubs = results[0];
       const seats = results[1];
+
       CLUBS.length = 0;
       CLUBS.push(...clubs);
+
       CLUBS.forEach((club) => {
         club.seats = seats[club.id];
       });
+
       console.log('Кружки и места пришли:', CLUBS.length);
+
       statusEl.hidden = true;
       start();
     })
     .catch((error) => {
       showStatus('Не удалось загрузить кружки');
+      statusEl.classList.add('is-error');
+      retryBtn.hidden = false;
+
       console.log('Ошибка:', error.message);
     });
+
   console.log('Запрос отправлен');
 }
+
+retryBtn.addEventListener('click', () => {
+  console.log('Повторяем загрузку');
+  loadClubs();
+});
 
 // ===== Запуск =====
 load();
