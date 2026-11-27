@@ -21,6 +21,7 @@ function formatPrice(price) {
 const statsEl = document.querySelector('#stats');
 const statusEl = document.querySelector('#status');
 const retryBtn = document.querySelector('#retry');
+const refreshBtn = document.querySelector('#refresh');
 const promoEl = document.querySelector('#promo');
 const promoText = document.querySelector('#promo-text');
 const chips = document.querySelectorAll('.chip');
@@ -553,6 +554,27 @@ function orderDemo() {
 
   console.log('1. orderDemo: кружков', CLUBS.length);
 }
+
+refreshBtn.addEventListener('click', () => {
+  refreshBtn.disabled = true;
+
+  getSeats()
+    .then((seats) => {
+      CLUBS.forEach((club) => {
+        club.seats = seats[club.id];
+      });
+
+      renderEvents();
+      showToast('Свободные места обновлены');
+    })
+    .catch((error) => {
+      showToast('Не удалось обновить места');
+      console.log('Ошибка:', error.message);
+    })
+    .finally(() => {
+      refreshBtn.disabled = false;
+    });
+});
 
 // ===== Запуск =====
 load();
