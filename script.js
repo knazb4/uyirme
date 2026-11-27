@@ -19,6 +19,7 @@ function formatPrice(price) {
 }
 
 const statsEl = document.querySelector('#stats');
+const statusEl = document.querySelector('#status');
 const promoEl = document.querySelector('#promo');
 const promoText = document.querySelector('#promo-text');
 const chips = document.querySelectorAll('.chip');
@@ -479,5 +480,17 @@ render();
 startPromo();
 }
 
+function showStatus(text) {
+  statusEl.textContent = text;
+  statusEl.hidden = false;
+}
+
+function loadClubs() {
+  showStatus('Загрузка кружков...');
+  const request = getClubs();
+  console.log('Запрос:', request);
+}
+
 // ===== Запуск =====
 load();
+loadClubs();
