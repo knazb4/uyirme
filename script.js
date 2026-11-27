@@ -487,8 +487,15 @@ function showStatus(text) {
 
 function loadClubs() {
   showStatus('Загрузка кружков...');
-  const request = getClubs();
-  console.log('Запрос:', request);
+
+  getClubs().then((clubs) => {
+    CLUBS.length = 0;
+    CLUBS.push(...clubs);
+    console.log('Кружки пришли:', CLUBS.length);
+    statusEl.hidden = true;
+    start();
+  });
+  console.log('Запрос отправлен');
 }
 
 // ===== Запуск =====
