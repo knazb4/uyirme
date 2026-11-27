@@ -492,6 +492,13 @@ function loadClubs() {
       CLUBS.length = 0;
       CLUBS.push(...clubs);
       console.log('Кружки пришли:', CLUBS.length);
+      return getSeats();
+    })
+    .then((seats) => {
+      CLUBS.forEach((club) => {
+        club.seats = seats[club.id];
+      });
+      console.log('Места пришли:', seats);
       statusEl.hidden = true;
       start();
     })
