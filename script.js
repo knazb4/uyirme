@@ -252,6 +252,7 @@ clubList.addEventListener('click', (event) => {
 });
 
 const signForm = document.querySelector('#sign-form');
+const submitBtn = signForm.querySelector('button');
 const formError = document.querySelector('#form-error');
 const signupsEl = document.querySelector('#signups');
 const signCount = document.querySelector('#sign-count');
@@ -315,18 +316,34 @@ signForm.addEventListener('submit', (event) => {
     return;
   }
 
-  state.signups.push({
-    id: state.nextId++,
-    clubId,
-    name,
-    kids,
-  });
+    submitBtn.disabled = true;
+  submitBtn.textContent = 'Отправляем...';
 
-  signForm.reset();
-  f.name.focus();
-  render();
+  sendSignup(clubId, kids)
+    .then(() => {
+      state.signups.push({
+        id: state.nextId,
+        clubId,
+        name,
+        kids,
+      });
 
-  showToast(`Заявка: ${name} · детей: ${kids}`);
+      state.nextId += 1;
+
+      signForm.reset();
+      nameInput.focus();
+      render();
+
+      showToast(`Заявка принята: ${club.title}, детей: ${kids}`);
+    })
+    .catch((error) => {
+      formError.textContent = 'Сервер не ответил. Попробуйте еще раз';
+      console.log('Ошибка заявки:', error.message);
+    })
+    .finally(() => {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Записать';
+    });
 });
 
 function seatsLeft(club) {
