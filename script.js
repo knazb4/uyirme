@@ -542,6 +542,20 @@ retryBtn.addEventListener('click', () => {
   loadClubs();
 });
 
+function orderDemo() {
+  setTimeout(() => {
+    console.log('4. setTimeout 0 мс: кружков', CLUBS.length);
+  }, 0);
+
+  Promise.resolve().then(() => {
+    console.log('3. then: кружков', CLUBS.length);
+  });
+
+  console.log('1. orderDemo: кружков', CLUBS.length);
+}
+
 // ===== Запуск =====
 load();
 loadClubs();
+orderDemo();
+console.log('2. Конец «Запуска»');
