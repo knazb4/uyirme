@@ -505,7 +505,7 @@ function showStatus(text) {
   statusEl.hidden = false;
 }
 
-function loadClubs() {
+async function loadClubs() {
   statusEl.classList.remove('is-error');
   retryBtn.hidden = true;
 
@@ -567,5 +567,4 @@ refreshBtn.addEventListener('click', () => {
 
 // ===== Запуск =====
 load();
-loadClubs();
-console.log('2. Конец «Запуска»');
+console.log(loadClubs());
