@@ -333,9 +333,10 @@ signForm.addEventListener('submit', (event) => {
       state.nextId += 1;
 
       signForm.reset();
-      nameInput.focus();
+      signForm.elements.namedItem('name').focus();
       render();
 
+      const club = CLUBS.find((item) => item.id === clubId);
       showToast(`Заявка принята: ${club.title}, детей: ${kids}`);
     })
     .catch((error) => {
@@ -514,13 +515,13 @@ function loadClubs() {
     .then((results) => {
       const clubs = results[0];
       const seats = results[1];
-
+      console.log('Места с сервера:', seats);
       CLUBS.length = 0;
       CLUBS.push(...clubs);
 
       CLUBS.forEach((club) => {
-        club.seats = seats[club.id];
-      });
+  club.seats = seats[club.id];
+});
 
       console.log('Кружки и места пришли:', CLUBS.length);
 
@@ -542,18 +543,6 @@ retryBtn.addEventListener('click', () => {
   console.log('Повторяем загрузку');
   loadClubs();
 });
-
-function orderDemo() {
-  setTimeout(() => {
-    console.log('4. setTimeout 0 мс: кружков', CLUBS.length);
-  }, 0);
-
-  Promise.resolve().then(() => {
-    console.log('3. then: кружков', CLUBS.length);
-  });
-
-  console.log('1. orderDemo: кружков', CLUBS.length);
-}
 
 refreshBtn.addEventListener('click', () => {
   refreshBtn.disabled = true;
@@ -579,5 +568,4 @@ refreshBtn.addEventListener('click', () => {
 // ===== Запуск =====
 load();
 loadClubs();
-orderDemo();
 console.log('2. Конец «Запуска»');
