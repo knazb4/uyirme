@@ -302,7 +302,7 @@ function renderSignups() {
   signupsEmpty.hidden = state.signups.length !== 0;
 }
 
-signForm.addEventListener('submit', (event) => {
+signForm.addEventListener('submit', async (event) => {
   event.preventDefault();
 
   const f = signForm.elements;
@@ -318,36 +318,39 @@ signForm.addEventListener('submit', (event) => {
     return;
   }
 
-    submitBtn.disabled = true;
+  submitBtn.disabled = true;
   submitBtn.textContent = 'Отправляем...';
 
-  sendSignup(clubId, kids)
-    .then(() => {
-      state.signups.push({
-        id: state.nextId,
-        clubId,
-        name,
-        kids,
-      });
+  try {
+    await sendSignup(clubId, kids);
 
-      state.nextId += 1;
+    state.nextId += 1;
 
-      signForm.reset();
-      signForm.elements.namedItem('name').focus();
-      render();
+    const club = CLUBS.find((item) => item.id === clubId);
 
-      const club = CLUBS.find((item) => item.id === clubId);
-      showToast(`Заявка принята: ${club.title}, детей: ${kids}`);
-    })
-    .catch((error) => {
-      formError.textContent = 'Сервер не ответил. Попробуйте еще раз';
-      console.log('Ошибка заявки:', error.message);
-    })
-    .finally(() => {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Записать';
+    state.signups.push({
+      id: state.nextId,
+      clubId,
+      name,
+      kids
     });
+
+    signForm.reset();
+    signForm.elements.namedItem('name').focus();
+    render();
+
+    showToast(`Заявка принята: ${club.title}, детей: ${kids}`);
+
+  } catch (error) {
+    formError.textContent = 'Сервер не ответил. Попробуйте еще раз';
+    console.log('Ошибка заявки:', error.message);
+
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Записать';
+  }
 });
+
 
 function seatsLeft(club) {
   let used = 0;
