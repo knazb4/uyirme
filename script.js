@@ -505,13 +505,30 @@ function showStatus(text) {
   statusEl.hidden = false;
 }
 
+async function getJSON(url) {
+  const response = await fetch(url);
+
+  console.log(url, response.status, response.ok);
+
+  if (!response.ok) {
+    throw new Error(`${url}: ошибка ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  return data;
+}
+
 async function loadClubs() {
   statusEl.classList.remove('is-error');
   retryBtn.hidden = true;
   showStatus('Загрузка кружков...');
 
   try {
-    const [clubs, seats] = await Promise.all([getClubs(), getSeats()]);
+    const [clubs, seats] = await Promise.all([
+  getJSON('data.json'),
+  getSeats()
+]);
 
     CLUBS.length = 0;
 
