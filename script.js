@@ -562,9 +562,13 @@ refreshBtn.addEventListener('click', () => {
 async function loadData() {
   const response = await fetch('data.json');
 
-  console.log('Ответ:', response);
-  console.log('Статус:', response.status);
-  console.log('Успешно:', response.ok);
+  if (!response.ok) {
+    throw new Error('Ошибка загрузки файла');
+  }
+
+  const data = await response.json();
+
+  console.log('Данные:', data);
 }
 
 // ===== Запуск =====
