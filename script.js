@@ -508,26 +508,32 @@ function showStatus(text) {
 async function loadClubs() {
   statusEl.classList.remove('is-error');
   retryBtn.hidden = true;
-
   showStatus('Загрузка кружков...');
 
-  const results = await Promise.all([getClubs(), getSeats()]);
-      const clubs = results[0];
-      const seats = results[1];
-      console.log('Места с сервера:', seats);
-      CLUBS.length = 0;
-      CLUBS.push(...clubs);
+  try {
+    const results = await Promise.all([getClubs(), getSeats()]);
 
-      CLUBS.forEach((club) => {
-  club.seats = seats[club.id];
-});
+    const clubs = results[0];
+    const seats = results[1];
 
-      console.log('Кружки и места пришли:', CLUBS.length);
+    CLUBS.length = 0;
 
-      statusEl.hidden = true;
-      start();
+    clubs.forEach((club) => {
+      club.seats = seats[club.id];
+      CLUBS.push(club);
+    });
 
-  console.log('Запрос отправлен');
+    statusEl.hidden = true;
+    console.log('Кружки и места пришли:', CLUBS.length);
+    start();
+
+  } catch (error) {
+    showStatus('Не удалось загрузить кружки');
+    statusEl.classList.add('is-error');
+    retryBtn.hidden = false;
+
+    console.log('Ошибка:', error.message);
+  }
 }
 
 retryBtn.addEventListener('click', () => {
