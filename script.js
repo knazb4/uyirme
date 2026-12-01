@@ -511,10 +511,7 @@ async function loadClubs() {
   showStatus('Загрузка кружков...');
 
   try {
-    const results = await Promise.all([getClubs(), getSeats()]);
-
-    const clubs = results[0];
-    const seats = results[1];
+    const [clubs, seats] = await Promise.all([getClubs(), getSeats()]);
 
     CLUBS.length = 0;
 
