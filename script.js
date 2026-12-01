@@ -511,8 +511,7 @@ async function loadClubs() {
 
   showStatus('Загрузка кружков...');
 
-  Promise.all([getClubs(), getSeats()])
-    .then((results) => {
+  const results = await Promise.all([getClubs(), getSeats()]);
       const clubs = results[0];
       const seats = results[1];
       console.log('Места с сервера:', seats);
@@ -527,14 +526,6 @@ async function loadClubs() {
 
       statusEl.hidden = true;
       start();
-    })
-    .catch((error) => {
-      showStatus('Не удалось загрузить кружки');
-      statusEl.classList.add('is-error');
-      retryBtn.hidden = false;
-
-      console.log('Ошибка:', error.message);
-    });
 
   console.log('Запрос отправлен');
 }
