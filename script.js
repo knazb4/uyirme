@@ -558,25 +558,26 @@ retryBtn.addEventListener('click', () => {
   loadClubs();
 });
 
-refreshBtn.addEventListener('click', () => {
+refreshBtn.addEventListener('click', async () => {
   refreshBtn.disabled = true;
 
-  getSeats()
-    .then((seats) => {
-      CLUBS.forEach((club) => {
-        club.seats = seats[club.id];
-      });
+  try {
+    const seats = await getSeats();
 
-      renderEvents();
-      showToast('Свободные места обновлены');
-    })
-    .catch((error) => {
-      showToast('Не удалось обновить места');
-      console.log('Ошибка:', error.message);
-    })
-    .finally(() => {
-      refreshBtn.disabled = false;
+    CLUBS.forEach((club) => {
+      club.seats = seats[club.id];
     });
+
+    renderEvents();
+    showToast('Свободные места обновлены');
+
+  } catch (error) {
+    showToast('Не удалось обновить места');
+    console.log('Ошибка:', error.message);
+
+  } finally {
+    refreshBtn.disabled = false;
+  }
 });
 
 async function loadData() {
