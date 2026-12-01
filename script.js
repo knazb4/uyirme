@@ -559,6 +559,15 @@ refreshBtn.addEventListener('click', () => {
     });
 });
 
+async function loadData() {
+  const response = await fetch('data.json');
+
+  console.log('Ответ:', response);
+  console.log('Статус:', response.status);
+  console.log('Успешно:', response.ok);
+}
+
 // ===== Запуск =====
 load();
 console.log(loadClubs());
+loadData();
